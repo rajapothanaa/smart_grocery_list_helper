@@ -1,0 +1,43 @@
+Smart Grocery List Helper
+
+Introduction The Smart Grocery List Helper is a simple system that helps
+people manage their grocery shopping. It reminds users about low-stock
+items, suggests what to buy, and avoids food wastage.
+
+Objectives - Create and manage grocery lists easily. - Track items in
+the pantry. - Get reminders for low or expired items. - Suggest items
+based on past purchases.
+
+Features - Add, remove, or update grocery items. - Categorize groceries
+(fruits, vegetables, dairy, etc.). - Track available stock and expiry
+dates. - Smart recommendations for shopping. - Notifications and
+reminders.
+
+Requirements
+
+Software - Programming Language: Python - Database: SQLite / Firebase -
+Web Interface: HTML, CSS, JavaScript (Flask/Django backend)
+
+Algorithm
+ 1. Start
+ 2. Initialize database with grocery items. 
+3. Takeuser input (add/remove/update items).
+ 4. For each item in the list: -Check current stock level. - If stock < threshold → mark as LOW STOCK. -If expiry date is near → mark as EXPIRING.
+ 5. Generate recommendedlist: - Include low stock + expiring items. - Add commonly purchaseditems from history.
+ 6. Display/Send notification to user. 
+7. Updateinventory after purchase or usage. 
+8. Repeat steps 3–7.
+ 9. End
+
+Workflow 
+1. User opens the web interface. 
+2. Adds or updates groceryitems. 
+3. System checks stock and expiry. 
+4. Smart list is createdautomatically. 
+5. User gets notifications/reminders.
+
+Advantages - Saves time and effort. - Prevents food wastage. - Simple
+and user-friendly.
+
+Future Scope - Auto-ordering from online stores. - Voice assistant
+support. - AI-based food consumption prediction.

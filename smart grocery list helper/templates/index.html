@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Grocery List Helper</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- ═══════════════ FLOATING PARTICLES BG ═══════════════ -->
+    <canvas id="particlesCanvas" class="particles-canvas"></canvas>
+
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="logo-container">
+                <div class="logo-bag">
+                    <svg viewBox="0 0 64 64" width="38" height="38" class="logo-svg">
+                        <!-- Bag body -->
+                        <rect x="10" y="24" width="44" height="34" rx="6" class="bag-body"/>
+                        <!-- Bag handle -->
+                        <path d="M22 24 V16 C22 10 26 6 32 6 C38 6 42 10 42 16 V24" class="bag-handle" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Leaf on top -->
+                        <g class="bag-leaf">
+                            <path d="M32 20 C32 14 38 10 38 10 C38 10 32 12 32 20Z" class="leaf-right"/>
+                            <path d="M32 20 C32 14 26 10 26 10 C26 10 32 12 32 20Z" class="leaf-left"/>
+                            <line x1="32" y1="20" x2="32" y2="12" class="leaf-stem" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Grocery items peeking out -->
+                        <circle cx="24" cy="28" r="4" class="grocery-item item-1"/>
+                        <circle cx="32" cy="26" r="3.5" class="grocery-item item-2"/>
+                        <circle cx="40" cy="28" r="4" class="grocery-item item-3"/>
+                        <!-- Sparkle -->
+                        <g class="logo-sparkle">
+                            <circle cx="50" cy="14" r="2" class="sparkle-dot"/>
+                            <line x1="50" y1="8" x2="50" y2="10" class="sparkle-ray" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="50" y1="18" x2="50" y2="20" class="sparkle-ray" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="44" y1="14" x2="46" y2="14" class="sparkle-ray" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="54" y1="14" x2="56" y2="14" class="sparkle-ray" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">Smart<span class="brand-highlight">Grocery</span></span>
+                <span class="brand-tagline">Helper</span>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearch" placeholder="Search items...">
+            </div>
+            <div class="notification-bell" id="notifBell">
+                <i class="fas fa-bell"></i>
+                <span class="notif-badge" id="notifBadge">0</span>
+            </div>
+            <div class="location-toggle" id="locationToggle" title="Enable nearby store alerts">
+                <i class="fas fa-location-dot"></i>
+                <span class="loc-status-dot" id="locStatusDot"></span>
+            </div>
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════ NOTIFICATION PANEL ═══════════════ -->
+    <div class="notification-panel" id="notifPanel">
+        <div class="notif-header">
+            <h3><i class="fas fa-bell"></i> Notifications</h3>
+            <button onclick="markAllRead()" class="btn-link">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notifList">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- ═══════════════ SIDEBAR ═══════════════ -->
+        <aside class="sidebar">
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-page="items">
+                    <i class="fas fa-box-open"></i>
+                    <span>My Items</span>
+                </li>
+                <li class="nav-item" data-page="shopping">
+                    <i class="fas fa-cart-shopping"></i>
+                    <span>Shopping List</span>
+                </li>
+                <li class="nav-item" data-page="categories">
+                    <i class="fas fa-tags"></i>
+                    <span>Categories</span>
+                </li>
+                <li class="nav-item" data-page="history">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    <span>History</span>
+                </li>
+                <li class="nav-item" data-page="orders">
+                    <i class="fas fa-truck-fast"></i>
+                    <span>Orders</span>
+                    <span class="order-nav-badge" id="orderNavBadge"></span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn btn-primary btn-block" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i> Add Item
+                </button>
+            </div>
+        </aside>
+
+        <!-- ═══════════════ INVENTORY SIDEBAR ═══════════════ -->
+        <aside class="inventory-sidebar">
+            <div class="inv-header">
+                <h3><i class="fas fa-clipboard-list"></i> Inventory</h3>
+                <span class="inv-count" id="invCount">0 items</span>
+            </div>
+            <div class="inv-search">
+                <input type="text" id="invSearch" placeholder="Filter items...">
+            </div>
+            <div class="inv-categories" id="invCategories">
+                <!-- Filled by JS - items grouped under categories -->
+            </div>
+        </aside>
+
+        <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+        <main class="main-content">
+
+            <!-- ──── DASHBOARD PAGE ──── -->
+            <section class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-outline" onclick="seedData()">
+                            <i class="fas fa-database"></i> Load Sample Data
+                        </button>
+                        <button class="btn btn-danger-outline" onclick="resetAllData()">
+                            <i class="fas fa-rotate-left"></i> Reset All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-total">
+                        <div class="stat-icon"><i class="fas fa-box"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="statTotal">0</span>
+                            <span class="stat-label">Total Items</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-low">
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="statLow">0</span>
+                            <span class="stat-label">Low Stock</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-out">
+                        <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="statOut">0</span>
+                            <span class="stat-label">Out of Stock</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-expiring">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="statExpiring">0</span>
+                            <span class="stat-label">Expiring Soon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-doughnut"></i> Items by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-bar"></i> Stock Status Overview</h3>
+                        <div class="chart-container">
+                            <canvas id="stockChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="recommendations-card">
+                    <h3><i class="fas fa-lightbulb"></i> Smart Recommendations</h3>
+                    <div class="rec-list" id="recList">
+                        <p class="empty-text">No recommendations yet. Add some items first!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── ITEMS PAGE ──── -->
+            <section class="page" id="page-items">
+                <div class="page-header">
+                    <h1>My Items</h1>
+                    <div class="page-actions">
+                        <select id="filterCategory" class="select-input" onchange="loadItems()">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="filterStatus" class="select-input" onchange="loadItems()">
+                            <option value="">All Status</option>
+                            <option value="ok">In Stock</option>
+                            <option value="low">Low Stock</option>
+                            <option value="out">Out of Stock</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+                </div>
+                <div class="items-table-wrapper">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                                <th>Unit</th>
+                                <th>Expiry</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="emptyItems" style="display:none;">
+                        <i class="fas fa-box-open"></i>
+                        <p>No items found. Start by adding some groceries!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── SHOPPING LIST PAGE ──── -->
+            <section class="page" id="page-shopping">
+                <div class="page-header">
+                    <h1>Smart Shopping List</h1>
+                    <p class="page-subtitle">Auto-generated based on your stock levels and expiry dates</p>
+                </div>
+                <div class="shopping-list" id="shoppingList">
+                    <!-- Filled by JS -->
+                </div>
+            </section>
+
+            <!-- ──── CATEGORIES PAGE ──── -->
+            <section class="page" id="page-categories">
+                <div class="page-header">
+                    <h1>Categories</h1>
+                    <button class="btn btn-primary" onclick="openCategoryModal()">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Filled by JS -->
+                </div>
+            </section>
+
+            <!-- ──── HISTORY PAGE ──── -->
+            <section class="page" id="page-history">
+                <div class="page-header">
+                    <h1>Purchase History</h1>
+                    <button class="btn btn-danger-outline" onclick="clearHistory()">
+                        <i class="fas fa-trash-can"></i> Clear History
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <p>No purchase history yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── ORDERS PAGE ──── -->
+            <section class="page" id="page-orders">
+                <div class="page-header">
+                    <h1><i class="fas fa-truck-fast"></i> My Orders</h1>
+                    <div class="page-actions">
+                        <select id="filterOrderStatus" class="select-input" onchange="loadOrders()">
+                            <option value="">All Orders</option>
+                            <option value="ordered">Pending</option>
+                            <option value="bought">Received</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="orders-list" id="ordersList">
+                    <div class="empty-state">
+                        <i class="fas fa-truck-fast"></i>
+                        <p>No orders yet. Order items from the Shopping List or Items page!</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ═══════════════ ADD/EDIT ITEM MODAL ═══════════════ -->
+    <div class="modal-overlay" id="itemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fas fa-plus-circle"></i> Add New Item</h2>
+                <button class="modal-close" onclick="closeModal('itemModal')">&times;</button>
+            </div>
+            <form id="itemForm" onsubmit="saveItem(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="itemName">Item Name *</label>
+                        <input type="text" id="itemName" required placeholder="e.g. Milk">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemCategory">Category</label>
+                        <select id="itemCategory" class="select-input">
+                            <!-- Filled by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemQuantity">Quantity</label>
+                        <input type="number" id="itemQuantity" min="0" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemUnit">Unit</label>
+                        <select id="itemUnit" class="select-input">
+                            <option value="pcs">Pieces</option>
+                            <option value="kg">Kilograms</option>
+                            <option value="liters">Liters</option>
+                            <option value="dozen">Dozen</option>
+                            <option value="packs">Packs</option>
+                            <option value="bags">Bags</option>
+                            <option value="bottle">Bottles</option>
+                            <option value="cups">Cups</option>
+                            <option value="loaf">Loaves</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemThreshold">Low Stock Threshold</label>
+                        <input type="number" id="itemThreshold" min="0" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemExpiry">Expiry Date</label>
+                        <input type="date" id="itemExpiry">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemPrice">Price (₹)</label>
+                        <input type="number" id="itemPrice" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+                <input type="hidden" id="editItemId" value="">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('itemModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveItemBtn">
+                        <i class="fas fa-save"></i> Save Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ADD CATEGORY MODAL ═══════════════ -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2><i class="fas fa-tag"></i> Add Category</h2>
+                <button class="modal-close" onclick="closeModal('categoryModal')">&times;</button>
+            </div>
+            <form onsubmit="saveCategory(event)">
+                <div class="form-group">
+                    <label for="catName">Category Name *</label>
+                    <input type="text" id="catName" required placeholder="e.g. Seafood">
+                </div>
+                <div class="form-group">
+                    <label for="catIcon">Icon (emoji)</label>
+                    <input type="text" id="catIcon" value="📦" placeholder="e.g. 🐟">
+                </div>
+                <div class="form-group">
+                    <label for="catColor">Color</label>
+                    <input type="color" id="catColor" value="#2ECC71">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('categoryModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════ OFFLINE PURCHASE MODAL ═══════════════ -->
+    <div class="modal-overlay" id="purchaseModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2><i class="fas fa-bag-shopping"></i> Record Offline Purchase</h2>
+                <button class="modal-close" onclick="closeModal('purchaseModal')">&times;</button>
+            </div>
+            <form id="purchaseForm" onsubmit="submitOfflinePurchase(event)">
+                <div class="purchase-item-info" id="purchaseItemInfo">
+                    <!-- Filled by JS -->
+                </div>
+                <div class="form-group">
+                    <label for="purchaseQty">Quantity Purchased</label>
+                    <input type="number" id="purchaseQty" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="purchasePrice">Price Paid (₹)</label>
+                    <input type="number" id="purchasePrice" min="0" step="0.01" value="0">
+                </div>
+                <input type="hidden" id="purchaseItemId" value="">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('purchaseModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Update Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════ NEARBY STORE BANNER ═══════════════ -->
+    <div class="nearby-banner" id="nearbyBanner">
+        <div class="nearby-banner-content">
+            <div class="nearby-icon"><i class="fas fa-store"></i></div>
+            <div class="nearby-info">
+                <h4 id="nearbyStoreName">Grocery Store Nearby!</h4>
+                <p id="nearbyStoreDistance">You're close to a grocery store</p>
+            </div>
+            <div class="nearby-actions">
+                <button class="btn btn-primary btn-sm" onclick="openNearbyStoreMap()">
+                    <i class="fas fa-directions"></i> Directions
+                </button>
+                <button class="btn-icon" onclick="dismissNearbyBanner()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="nearby-items-hint" id="nearbyItemsHint"></div>
+    </div>
+
+    <!-- ═══════════════ TOAST NOTIFICATION ═══════════════ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/particles.js"></script>
+</body>
+</html>
